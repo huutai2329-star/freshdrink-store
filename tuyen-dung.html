@@ -39,20 +39,77 @@
     <div class="container">
       <h1 class="fw-bold">Gia nhập đội ngũ FreshDrink</h1>
       <p class="mb-3">Bạn đang tìm việc? Chúng tôi luôn chào đón những người trẻ năng động, đam mê pha chế và phục vụ.</p>
-      <a href="#dang-ky" class="btn btn-orange btn-lg px-4">Đăng ký ngay <i class="bi bi-arrow-down"></i></a>
+      <a href="#dang-ky" id="jobs-hero-cta" class="btn btn-orange btn-lg px-4">Đăng ký ngay <i class="bi bi-arrow-down"></i></a>
     </div>
   </header>
 
-  <!-- ===== Vị trí đang tuyển ===== -->
+  <!-- ===== Vị trí đang tuyển (Khách) / Trình sửa vị trí (Admin) ===== -->
   <section class="container my-5">
-    <h2 class="section-title">Vị trí đang tuyển</h2>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="section-title mb-0" id="jobs-section-title">Vị trí đang tuyển</h2>
+      <span id="jobs-admin-badge" class="badge bg-warning text-dark d-none">
+        <i class="bi bi-pencil-square"></i> Chế độ chỉnh sửa Admin
+      </span>
+    </div>
+
+    <!-- Danh sách hiển thị cho Khách -->
     <div class="row g-4" id="job-list"></div>
+
+    <!-- Trình quản lý & chỉnh sửa vị trí cho Admin -->
+    <div id="job-admin-wrap" class="d-none">
+      <div id="job-admin-alert" class="alert d-none" role="alert"></div>
+
+      <div class="bg-white rounded-4 shadow-sm p-4 mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle text-success me-1"></i> Thêm vị trí tuyển dụng mới</h5>
+        <form id="job-add-form" class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small fw-semibold mb-1" for="new-job-title">Tên vị trí <span class="text-danger">*</span></label>
+            <input type="text" id="new-job-title" class="form-control form-control-sm" placeholder="VD: Nhân viên pha chế (Barista)" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1" for="new-job-type">Ca làm / Hình thức <span class="text-danger">*</span></label>
+            <input type="text" id="new-job-type" class="form-control form-control-sm" placeholder="VD: Toàn thời gian / Bán thời gian" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small fw-semibold mb-1" for="new-job-salary">Mức lương <span class="text-danger">*</span></label>
+            <input type="text" id="new-job-salary" class="form-control form-control-sm" placeholder="VD: 22.000 - 28.000đ/giờ" required>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-semibold mb-1" for="new-job-icon">Biểu tượng</label>
+            <select id="new-job-icon" class="form-select form-select-sm">
+              <option value="bi-cup-hot">Ly cà phê</option>
+              <option value="bi-people">Phục vụ</option>
+              <option value="bi-cash-stack">Thu ngân</option>
+              <option value="bi-bicycle">Giao hàng</option>
+              <option value="bi-clipboard-check">Quản lý</option>
+              <option value="bi-megaphone">Marketing</option>
+              <option value="bi-briefcase">Khác</option>
+            </select>
+          </div>
+          <div class="col-md-9">
+            <label class="form-label small fw-semibold mb-1" for="new-job-desc">Mô tả công việc</label>
+            <input type="text" id="new-job-desc" class="form-control form-control-sm" placeholder="Mô tả ngắn yêu cầu và quyền lợi...">
+          </div>
+          <div class="col-md-3 d-flex align-items-end justify-content-between gap-2">
+            <div class="form-check form-switch mb-1">
+              <input class="form-check-input" type="checkbox" id="new-job-active" checked>
+              <label class="form-check-label small fw-semibold" for="new-job-active">Đang tuyển</label>
+            </div>
+            <button type="submit" class="btn btn-green btn-sm px-3" id="new-job-submit">
+              <i class="bi bi-save me-1"></i> Thêm &amp; Lưu
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="row g-3" id="job-admin-list"></div>
+    </div>
   </section>
 
-  <!-- ===== Form đăng ký việc làm ===== -->
+  <!-- ===== Form đăng ký việc làm (Khách) / Hồ sơ ứng tuyển (Admin) ===== -->
   <section class="container my-5" id="dang-ky">
     <div class="row justify-content-center">
-      <div class="col-lg-9">
+      <div class="col-lg-9" id="job-guest-apply-box">
         <div class="bg-white rounded-4 shadow-sm p-4 p-md-5">
           <h3 class="section-title">Đăng ký ứng tuyển</h3>
           <p class="text-muted">Điền thông tin bên dưới, bộ phận nhân sự sẽ liên hệ với bạn trong 2-3 ngày làm việc.</p>
@@ -119,6 +176,27 @@
               </div>
             </div>
           </form>
+        </div>
+      </div>
+
+      <!-- Danh sách hồ sơ ứng tuyển cho Admin -->
+      <div class="col-lg-10 d-none" id="job-admin-apps-box">
+        <div class="bg-white rounded-4 shadow-sm p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h4 class="fw-bold mb-0">
+              <i class="bi bi-file-person text-success me-1"></i> Hồ sơ ứng tuyển đã nhận
+              <span class="badge bg-success-subtle text-success ms-1" id="job-apps-count">0</span>
+            </h4>
+            <div class="d-flex flex-wrap gap-2">
+              <button type="button" class="btn btn-sm btn-outline-green" id="job-apps-refresh">
+                <i class="bi bi-arrow-clockwise"></i> Làm mới
+              </button>
+              <a href="quan-ly.html?tab=apps" class="btn btn-sm btn-orange">
+                <i class="bi bi-clipboard-data"></i> Mở tab Hồ sơ ở Quản lý
+              </a>
+            </div>
+          </div>
+          <div id="job-admin-apps-list"></div>
         </div>
       </div>
     </div>

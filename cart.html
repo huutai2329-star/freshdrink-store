@@ -23,7 +23,6 @@
           <li class="nav-item"><a class="nav-link" href="products.html">Sản phẩm</a></li>
           <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
           <li class="nav-item"><a class="nav-link" href="tuyen-dung.html">Tuyển dụng</a></li>
-          <li class="nav-item"><a class="nav-link" href="quan-ly.html">Quản lý</a></li>
           <li class="nav-item ms-lg-2">
             <a class="nav-link active position-relative" href="cart.html">
               <i class="bi bi-cart3 fs-5"></i> Giỏ hàng
@@ -65,7 +64,12 @@
             <tbody id="cart-body"></tbody>
           </table>
         </div>
-        <a href="products.html" class="btn btn-outline-green mt-3"><i class="bi bi-arrow-left"></i> Tiếp tục mua sắm</a>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+          <a href="products.html" class="btn btn-outline-green"><i class="bi bi-arrow-left"></i> Tiếp tục mua sắm</a>
+          <button type="button" id="clear-cart-btn" class="btn btn-outline-danger btn-sm">
+            <i class="bi bi-trash"></i> Xóa toàn bộ giỏ hàng
+          </button>
+        </div>
       </div>
 
       <!-- Thanh toán -->
@@ -76,10 +80,11 @@
           <!-- Mã giảm giá -->
           <label class="form-label fw-semibold mb-1"><i class="bi bi-ticket-perforated"></i> Mã giảm giá</label>
           <div class="input-group">
-            <input type="text" id="coupon-input" class="form-control text-uppercase" placeholder="Nhập mã ưu đãi">
+            <input type="text" id="coupon-input" class="form-control text-uppercase" placeholder="Nhập mã ưu đãi" autocomplete="off">
             <button class="btn btn-orange" type="button" id="apply-coupon">Áp dụng</button>
           </div>
           <div id="coupon-msg" class="small mt-1"></div>
+          <div id="member-coupon-hints" class="mt-2 d-none"></div>
           <hr>
 
           <div class="d-flex justify-content-between mb-2">
@@ -96,10 +101,10 @@
             <span>Tổng cộng</span><span class="text-danger" id="cart-grand">0₫</span>
           </div>
 
-          <form id="checkout-form">
+          <form id="checkout-form" autocomplete="off">
             <h6 class="fw-bold">Thông tin nhận hàng</h6>
             <div class="mb-2">
-              <input type="text" name="name" class="form-control" placeholder="Họ và tên" required>
+              <input type="text" name="name" class="form-control" placeholder="Họ và tên" autocomplete="off" required>
             </div>
            <div class="mb-2">
               <input
@@ -112,10 +117,12 @@
                 pattern="^0\d{9}$"
                 title="Vui lòng nhập đúng 10 chữ số, bắt đầu bằng số 0 (ví dụ: 0896421115)"
                 oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)"
+                autocomplete="off"
                 required
               >
+            </div>
             <div class="mb-3">
-              <input type="text" name="address" class="form-control" placeholder="Địa chỉ giao hàng" required>
+              <input type="text" name="address" class="form-control" placeholder="Địa chỉ giao hàng" autocomplete="off" required>
             </div>
 
             <h6 class="fw-bold">Loại đá</h6>
@@ -152,11 +159,45 @@
               </label>
             </div>
 
-            <!-- Khối QR -->
-            <div id="qr-box" class="text-center my-3 d-none">
-              <p class="small mb-2">Quét mã QR dưới đây để chuyển khoản:</p>
-              <img src="images/qr-payment.jpg" alt="Mã QR chuyển khoản" class="qr-img">
-              <p class="small text-muted mt-2 mb-0">Số tiền cần thanh toán: <strong id="checkout-total">0₫</strong></p>
+            <!-- Khối QR (VietQR động: tự điền số tiền & nội dung CK) -->
+            <div id="qr-box" class="text-center my-3 p-3 rounded-4 border bg-light d-none">
+              <p class="small fw-semibold text-success mb-2">
+                <i class="bi bi-qr-code-scan me-1"></i>Quét mã QR — tự động điền sẵn số tiền & nội dung CK
+              </p>
+              <img id="qr-payment-img" src="images/qr-payment.jpg" alt="Mã QR chuyển khoản VietQR"
+                   class="qr-img mb-2" onerror="this.onerror=null;this.src='images/qr-payment.jpg'">
+              <div class="text-start small bg-white rounded-3 p-2 border mt-1">
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                  <span class="text-muted">Ngân hàng:</span>
+                  <strong>Techcombank</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
+                  <span class="text-muted">Số TK:</span>
+                  <span>
+                    <strong id="qr-acc-no">19075312948010</strong>
+                    <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-success" onclick="copyText('19075312948010')" title="Sao chép STK">
+                      <i class="bi bi-copy"></i>
+                    </button>
+                  </span>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                  <span class="text-muted">Chủ TK:</span>
+                  <strong>NGUYEN HUU TAI</strong>
+                </div>
+                <div class="d-flex justify-content-between py-1 border-bottom">
+                  <span class="text-muted">Số tiền:</span>
+                  <strong class="text-danger" id="checkout-total">0₫</strong>
+                </div>
+                <div class="d-flex justify-content-between align-items-center pt-1">
+                  <span class="text-muted">Nội dung CK:</span>
+                  <span class="text-end">
+                    <strong class="text-primary" id="qr-transfer-content">FDS THANH TOAN</strong>
+                    <button type="button" class="btn btn-link btn-sm p-0 ms-1 text-success" id="copy-qr-content-btn" title="Sao chép nội dung CK">
+                      <i class="bi bi-copy"></i>
+                    </button>
+                  </span>
+                </div>
+              </div>
             </div>
 
             <!-- Điều khoản đặt đồ uống -->

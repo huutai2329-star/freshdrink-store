@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập - FreshDrink Store</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== Navbar ===== -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-brand fixed-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-cup-straw leaf"></i> FreshDrink<span class="leaf">Store</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
+          <li class="nav-item"><a class="nav-link" href="products.html">Sản phẩm</a></li>
+          <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
+          <li class="nav-item"><a class="nav-link" href="tuyen-dung.html">Tuyển dụng</a></li>
+          <li class="nav-item ms-lg-2">
+            <a class="nav-link position-relative" href="cart.html">
+              <i class="bi bi-cart3 fs-5"></i> Giỏ hàng
+              <span class="cart-badge" style="display:none;">0</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== Khối đăng nhập ===== -->
+  <main class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-9 col-xl-8">
+        <div class="auth-card row g-0 overflow-hidden">
+          <!-- Cột giới thiệu -->
+          <div class="col-md-5 auth-side p-4 p-lg-5 d-flex flex-column justify-content-between text-white">
+            <div>
+              <span class="badge bg-white text-success mb-3 px-3 py-2 rounded-pill">
+                <i class="bi bi-cup-straw me-1"></i> FreshDrink Store
+              </span>
+              <h3 class="fw-bold mb-3">Chào mừng quay trở lại!</h3>
+              <p class="small opacity-90 mb-4">
+                Đăng nhập để theo dõi đơn hàng, đặt món nhanh hơn hoặc truy cập trang quản trị cửa hàng.
+              </p>
+              <div class="auth-role-note small">
+                <div class="d-flex align-items-start gap-2 mb-2">
+                  <i class="bi bi-person-check-fill text-warning fs-5"></i>
+                  <div><strong>Khách hàng:</strong> xem lịch sử đơn hàng, lưu địa chỉ giao hàng.</div>
+                </div>
+                <div class="d-flex align-items-start gap-2">
+                  <i class="bi bi-shield-lock-fill text-warning fs-5"></i>
+                  <div><strong>Admin:</strong> quản lý đơn hàng, hồ sơ ứng tuyển, liên hệ và tài khoản.</div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 pt-3 border-top border-white border-opacity-25 small">
+              Chưa có tài khoản khách hàng?
+              <a href="dang-ky.html" class="text-warning fw-bold ms-1">Đăng ký ngay <i class="bi bi-arrow-right"></i></a>
+            </div>
+          </div>
+
+          <!-- Cột form -->
+          <div class="col-md-7 bg-white p-4 p-lg-5">
+            <h3 class="fw-bold mb-1">Đăng nhập</h3>
+            <p class="text-muted small mb-4">Hệ thống tự động nhận diện quyền Admin hoặc Khách hàng.</p>
+
+            <div id="login-alert" class="alert d-none" role="alert"></div>
+
+            <form id="login-form" novalidate>
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="login-email">Email</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-envelope"></i></span>
+                  <input type="email" id="login-email" name="email" class="form-control" placeholder="vd: khach@freshdrink.vn" required autocomplete="email">
+                </div>
+              </div>
+
+              <div class="mb-3">
+                <label class="form-label fw-semibold" for="login-password">Mật khẩu</label>
+                <div class="input-group">
+                  <span class="input-group-text bg-light"><i class="bi bi-lock"></i></span>
+                  <input type="password" id="login-password" name="password" class="form-control" placeholder="Nhập mật khẩu" required autocomplete="current-password">
+                  <button class="btn btn-outline-secondary toggle-pass" type="button" data-target="login-password" aria-label="Hiện/ẩn mật khẩu">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="login-remember" name="remember">
+                  <label class="form-check-label small" for="login-remember">Ghi nhớ đăng nhập (30 ngày)</label>
+                </div>
+                <a href="dang-ky.html" class="small text-success fw-semibold">Tạo tài khoản mới</a>
+              </div>
+
+              <button type="submit" class="btn btn-green btn-lg w-100" id="login-submit">
+                <i class="bi bi-box-arrow-in-right me-1"></i> Đăng nhập
+              </button>
+            </form>
+
+            <!-- Tài khoản mẫu để kiểm thử nhanh -->
+            <div class="demo-accounts mt-4 p-3 rounded-3">
+              <div class="small fw-bold text-muted mb-2">
+                <i class="bi bi-info-circle me-1"></i> Tài khoản mẫu (bấm để điền nhanh):
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-outline-danger demo-fill-btn"
+                        data-email="admin@freshdrink.vn" data-pass="admin123">
+                  <i class="bi bi-shield-lock"></i> Admin (admin@freshdrink.vn)
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-green demo-fill-btn"
+                        data-email="khach@freshdrink.vn" data-pass="123456">
+                  <i class="bi bi-person"></i> Khách (khach@freshdrink.vn)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="pt-5 pb-4 mt-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <h5 class="fw-bold"><i class="bi bi-cup-straw"></i> FreshDrink Store</h5>
+          <p class="small">Nước giải khát tươi mát, pha chế mỗi ngày từ nguyên liệu tự nhiên.</p>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold">Liên kết</h6>
+          <ul class="list-unstyled small">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="products.html">Sản phẩm</a></li>
+            <li><a href="tuyen-dung.html">Tuyển dụng</a></li>
+            <li><a href="cart.html">Giỏ hàng</a></li>
+            <li><a href="contact.html">Liên hệ</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold">Liên hệ</h6>
+          <p class="small mb-1"><i class="bi bi-geo-alt"></i> ĐH CNTT & Truyền thông Việt - Hàn (VKU), Ngũ Hành Sơn, Đà Nẵng</p>
+          <p class="small mb-1"><i class="bi bi-telephone"></i> 089 642 1115</p>
+          <p class="small mb-1"><i class="bi bi-envelope"></i> tainh.25it@vku.udn.vn</p>
+        </div>
+      </div>
+      <hr class="border-secondary">
+      <p class="text-center small mb-0">© 2026 FreshDrink Store. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>

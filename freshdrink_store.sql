@@ -48,10 +48,34 @@ CREATE TABLE daily_deal_categories (
   FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
--- 4. Đơn hàng
+-- 4. Tài khoản người dùng & phiên đăng nhập
+CREATE TABLE users (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  full_name VARCHAR(100) NOT NULL,
+  email VARCHAR(150) NOT NULL UNIQUE,
+  phone VARCHAR(20) NULL,
+  address VARCHAR(255) NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('customer','admin') NOT NULL DEFAULT 'customer',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_users_role (role)
+) ENGINE=InnoDB;
+
+CREATE TABLE user_sessions (
+  token VARCHAR(64) PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  expires_at DATETIME NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  INDEX idx_sessions_user (user_id),
+  INDEX idx_sessions_expires (expires_at)
+) ENGINE=InnoDB;
+
+-- 5. Đơn hàng
 CREATE TABLE orders (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   code VARCHAR(20) NOT NULL UNIQUE,                      -- DH-XXXXXX
+  user_id INT UNSIGNED NULL,
   customer_name VARCHAR(100) NOT NULL,
   phone VARCHAR(20) NOT NULL,
   address VARCHAR(255) NOT NULL,
@@ -63,7 +87,9 @@ CREATE TABLE orders (
   total INT UNSIGNED NOT NULL,
   status ENUM('Mới','Đang giao','Hoàn tất','Đã hủy') NOT NULL DEFAULT 'Mới',
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  FOREIGN KEY (coupon_code) REFERENCES daily_deals(code) ON UPDATE CASCADE ON DELETE SET NULL,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_orders_user (user_id),
+  INDEX idx_orders_coupon (coupon_code),
   INDEX idx_orders_status (status),
   INDEX idx_orders_created (created_at)
 ) ENGINE=InnoDB;
@@ -88,7 +114,8 @@ CREATE TABLE job_positions (
   job_type VARCHAR(100) NOT NULL,
   salary VARCHAR(100) NOT NULL,
   icon VARCHAR(50),
-  description TEXT
+  description TEXT,
+  is_active TINYINT(1) NOT NULL DEFAULT 1
 ) ENGINE=InnoDB;
 
 -- 7. Hồ sơ ứng tuyển
@@ -108,7 +135,7 @@ CREATE TABLE job_applications (
   FOREIGN KEY (position_id) REFERENCES job_positions(id)
 ) ENGINE=InnoDB;
 
--- 8. Liên hệ
+-- 9. Liên hệ
 CREATE TABLE contact_messages (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   full_name VARCHAR(100) NOT NULL,
@@ -118,9 +145,57 @@ CREATE TABLE contact_messages (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
+-- 10. Đánh giá thức uống
+CREATE TABLE product_reviews (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  product_id INT UNSIGNED NOT NULL,
+  user_id INT UNSIGNED NULL,
+  author_name VARCHAR(100) NOT NULL,
+  rating TINYINT UNSIGNED NOT NULL,
+  comment TEXT NOT NULL,
+  image_url VARCHAR(500) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+  INDEX idx_reviews_product (product_id),
+  INDEX idx_reviews_created (created_at),
+  CHECK (rating BETWEEN 1 AND 5)
+) ENGINE=InnoDB;
+
+-- 11. Thông tin cửa hàng (cấu hình hiển thị)
+CREATE TABLE store_info (
+  id TINYINT UNSIGNED PRIMARY KEY DEFAULT 1,
+  store_name VARCHAR(150) NOT NULL,
+  address VARCHAR(255) NOT NULL,
+  phone VARCHAR(30) NOT NULL,
+  email VARCHAR(150) NOT NULL,
+  open_hours VARCHAR(150) NOT NULL,
+  facebook_url VARCHAR(300) NULL,
+  zalo_url VARCHAR(300) NULL,
+  instagram_url VARCHAR(300) NULL,
+  tiktok_url VARCHAR(300) NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- 12. Mã giảm giá tùy chỉnh (Admin tạo ở trang Quản lý)
+CREATE TABLE custom_coupons (
+  code VARCHAR(30) PRIMARY KEY,
+  discount_type ENUM('percent','fixed') NOT NULL DEFAULT 'percent',
+  discount_value INT UNSIGNED NOT NULL,
+  max_uses INT UNSIGNED NULL,
+  used_count INT UNSIGNED NOT NULL DEFAULT 0,
+  scope VARCHAR(30) NOT NULL DEFAULT 'all',
+  is_active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
 -- =====================================================
 -- DỮ LIỆU MẪU
 -- =====================================================
+INSERT INTO store_info (id, store_name, address, phone, email, open_hours, facebook_url, zalo_url, instagram_url, tiktok_url) VALUES
+  (1, 'FreshDrink Store', 'Trường Đại học Công nghệ Thông tin và Truyền thông Việt - Hàn (VKU), 470 Trần Đại Nghĩa, P. Hòa Quý, Q. Ngũ Hành Sơn, TP. Đà Nẵng', '089 642 1115', 'tainh.25it@vku.udn.vn', '7:00 - 22:00 (Tất cả các ngày)', 'https://www.facebook.com/huutai.nguyen.56808995?locale=vi_VN', 'https://zalo.me/0896421115', 'https://www.instagram.com/hur_twr/', 'https://www.tiktok.com/@nhtttttzzz');
+
 INSERT INTO categories (id, name) VALUES
   (1, 'Cà phê'),
   (2, 'Trà sữa'),
@@ -185,11 +260,56 @@ INSERT INTO job_positions (id, title, job_type, salary, icon, description) VALUE
   (5, 'Quản lý ca', 'Toàn thời gian', '8 - 12 triệu/tháng', 'bi-clipboard-check', 'Điều phối nhân sự, quản lý ca làm việc và chất lượng dịch vụ. Có kinh nghiệm quản lý.'),
   (6, 'Cộng tác viên Marketing', 'Part-time / Remote', 'Theo dự án', 'bi-megaphone', 'Sáng tạo nội dung, chụp ảnh và quản lý fanpage. Phù hợp với sinh viên năng động.');
 
--- Đơn hàng mẫu
-INSERT INTO orders (code, customer_name, phone, address, payment_method, ice_option, coupon_code, subtotal, discount, total, status) VALUES
-  ('DH-DEMO01', 'Minh Anh', '0901234567', 'KTX VKU, Ngũ Hành Sơn, Đà Nẵng', 'Tiền mặt', 'Đá chung', 'TRASUA20', 70000, 14000, 56000, 'Hoàn tất');
+-- Tài khoản mẫu (admin@freshdrink.vn / admin123, khach@freshdrink.vn / 123456)
+INSERT INTO users (id, full_name, email, phone, address, password_hash, role) VALUES
+  (1, 'Quản trị viên FreshDrink', 'admin@freshdrink.vn', '0896421115', 'ĐH VKU, Ngũ Hành Sơn, Đà Nẵng', 'e5280aecfdc1a5860858b900fc8652e0:9efa65068f7cf1a7031a0c3cbd17731dc832b64cc7cecc76f38ea1d9e3c1ce66dfdf9ddaf282e3c2684a5d2335e26a31be036574ed177ab7fffb37fc6a91577a', 'admin'),
+  (2, 'Minh Anh', 'khach@freshdrink.vn', '0901234567', 'KTX VKU, Ngũ Hành Sơn, Đà Nẵng', '05fb89a8628a42836efa585ee3494f23:1152d1940b4a0507e9a7e66507cddf5b5751894ccdef7a4b6965bed4569c9efead1dfec39628571917947b5dc721d46c1491425128f6d3ca365256f4a91d1d7c', 'customer');
+
+-- Đơn hàng mẫu (trải đều 7 ngày gần nhất để hiển thị biểu đồ doanh thu)
+INSERT INTO orders (id, code, user_id, customer_name, phone, address, payment_method, ice_option, coupon_code, subtotal, discount, total, status, created_at) VALUES
+  (1,  'DH-DEMO01', 2,    'Minh Anh',          '0901234567', 'KTX VKU, Ngũ Hành Sơn, Đà Nẵng',         'Tiền mặt',        'Đá chung', 'TRASUA20', 70000,  14000, 56000,  'Hoàn tất',  NOW() - INTERVAL 15 DAY),
+  (2,  'DH-SEED01', NULL, 'Nguyễn Minh Khang', '0905112233', 'KTX khu A VKU, Ngũ Hành Sơn, Đà Nẵng',   'Chuyển khoản QR', 'Đá riêng', NULL,       105000, 0,     105000, 'Hoàn tất',  NOW() - INTERVAL 6 DAY),
+  (3,  'DH-SEED02', NULL, 'Trần Thảo Vy',      '0914223344', '470 Trần Đại Nghĩa, Hòa Quý, Đà Nẵng',   'Tiền mặt',        'Đá chung', NULL,       85000,  0,     85000,  'Hoàn tất',  NOW() - INTERVAL 6 DAY),
+  (4,  'DH-SEED03', NULL, 'Lê Hoàng Nam',      '0935334455', 'Khu đô thị FPT, Ngũ Hành Sơn, Đà Nẵng',  'Tiền mặt',        'Đá chung', NULL,       124000, 0,     124000, 'Hoàn tất',  NOW() - INTERVAL 5 DAY),
+  (5,  'DH-SEED04', NULL, 'Phạm Ngọc Hân',     '0987445566', 'KTX khu B VKU, Ngũ Hành Sơn, Đà Nẵng',   'Chuyển khoản QR', 'Đá riêng', NULL,       215000, 0,     215000, 'Hoàn tất',  NOW() - INTERVAL 4 DAY),
+  (6,  'DH-SEED05', NULL, 'Võ Đức Anh',        '0976556677', 'Nam Kỳ Khởi Nghĩa, Hòa Hải, Đà Nẵng',    'Tiền mặt',        'Đá chung', NULL,       80000,  0,     80000,  'Hoàn tất',  NOW() - INTERVAL 4 DAY),
+  (7,  'DH-SEED06', NULL, 'Đặng Gia Huy',      '0906667788', 'ĐH CNTT Việt - Hàn, Đà Nẵng',            'Chuyển khoản QR', 'Đá riêng', NULL,       160000, 0,     160000, 'Hoàn tất',  NOW() - INTERVAL 3 DAY),
+  (8,  'DH-SEED07', NULL, 'Bùi Phương Linh',   '0913778899', 'Làng Đại học Đà Nẵng, Ngũ Hành Sơn',     'Chuyển khoản QR', 'Không đá', NULL,       200000, 0,     200000, 'Hoàn tất',  NOW() - INTERVAL 2 DAY),
+  (9,  'DH-SEED08', NULL, 'Hoàng Quốc Việt',   '0934889900', 'Trần Đại Nghĩa, Hòa Hải, Đà Nẵng',       'Tiền mặt',        'Đá chung', NULL,       90000,  0,     90000,  'Hoàn tất',  NOW() - INTERVAL 2 DAY),
+  (10, 'DH-SEED09', NULL, 'Ngô Tuấn Kiệt',     '0901990011', 'KTX VKU, Ngũ Hành Sơn, Đà Nẵng',         'Tiền mặt',        'Đá chung', NULL,       60000,  0,     60000,  'Đã hủy',    NOW() - INTERVAL 2 DAY),
+  (11, 'DH-SEED10', NULL, 'Trương Mỹ Duyên',   '0988101112', 'FPT Complex, Ngũ Hành Sơn, Đà Nẵng',     'Chuyển khoản QR', 'Đá riêng', NULL,       145000, 0,     145000, 'Hoàn tất',  NOW() - INTERVAL 1 DAY),
+  (12, 'DH-SEED11', 2,    'Minh Anh',          '0901234567', 'KTX VKU, Ngũ Hành Sơn, Đà Nẵng',         'Chuyển khoản QR', 'Đá riêng', NULL,       220000, 0,     220000, 'Đang giao', NOW()),
+  (13, 'DH-SEED12', NULL, 'Phan Thanh Tùng',   '0905212223', '470 Trần Đại Nghĩa, Đà Nẵng',            'Tiền mặt',        'Đá chung', NULL,       108000, 0,     108000, 'Mới',       NOW());
+
 INSERT INTO order_items (order_id, product_id, product_name, price, qty) VALUES
-  (1, 8, 'Trà sữa trân châu đen', 35000, 2);
+  (1,  8,  'Trà sữa trân châu đen',           35000, 2),
+  (2,  8,  'Trà sữa trân châu đen',           35000, 2),
+  (2,  4,  'Cà phê muối',                     35000, 1),
+  (3,  26, 'Sinh tố bơ',                      45000, 1),
+  (3,  15, 'Trà đào cam sả',                  40000, 1),
+  (4,  2,  'Cà phê sữa đá',                   25000, 2),
+  (4,  3,  'Bạc xỉu (Nóng/Đá)',               29000, 1),
+  (4,  6,  'Latte đá',                        45000, 1),
+  (5,  13, 'Sữa tươi trân châu đường đen',    45000, 3),
+  (5,  11, 'Trà sữa Matcha',                  40000, 2),
+  (6,  16, 'Trà vải nhiệt đới',               40000, 2),
+  (7,  20, 'Lục trà lài Macchiato',           45000, 2),
+  (7,  18, 'Trà chanh giã tay',               25000, 2),
+  (7,  29, 'Trân châu trắng (Giòn)',          10000, 2),
+  (8,  27, 'Sinh tố dâu tây',                 45000, 2),
+  (8,  23, 'Nước ép cam tươi',                35000, 2),
+  (8,  12, 'Trà sữa khoai môn',               40000, 1),
+  (9,  22, 'Trà Ô long hạt sen',              45000, 2),
+  (10, 9,  'Trà sữa Thái xanh',               30000, 2),
+  (11, 14, 'Trà sữa kem socola',              45000, 2),
+  (11, 28, 'Sinh tố xoài',                    40000, 1),
+  (11, 31, 'Lớp kem Cheese (Macchiato)',      15000, 1),
+  (12, 15, 'Trà đào cam sả',                  40000, 2),
+  (12, 8,  'Trà sữa trân châu đen',           35000, 2),
+  (12, 4,  'Cà phê muối',                     35000, 2),
+  (13, 24, 'Nước ép dưa hấu',                 30000, 2),
+  (13, 17, 'Trà dâu tằm',                     38000, 1),
+  (13, 30, 'Thạch trái cây / Pudding trứng',  10000, 1);
 
 -- Hồ sơ ứng tuyển mẫu
 INSERT INTO job_applications (code, full_name, phone, email, position_id, experience, shift, note) VALUES
@@ -197,6 +317,18 @@ INSERT INTO job_applications (code, full_name, phone, email, position_id, experi
 
 INSERT INTO contact_messages (full_name, email, phone, message) VALUES
   ('Thu Hà', 'ha@example.com', '0987654321', 'Quán có nhận đặt số lượng lớn cho văn phòng không?');
+
+-- Đánh giá thức uống mẫu
+INSERT INTO product_reviews (product_id, user_id, author_name, rating, comment) VALUES
+  (1,  2,    'Minh Anh',    5, 'Cà phê phin đậm đà, thơm nồng mùi rang mộc. Uống buổi sáng rất tỉnh táo!'),
+  (1,  NULL, 'Quốc Bảo',    4, 'Vị đắng thanh, không bị gắt, giao hàng nhanh còn nguyên đá.'),
+  (2,  2,    'Minh Anh',    5, 'Cà phê sữa đá béo vừa, không quá ngọt, chuẩn gu sinh viên VKU.'),
+  (4,  NULL, 'Thảo Vy',     5, 'Lớp kem muối mặn béo siêu cuốn, hòa với cà phê đậm vị uống ghiền luôn!'),
+  (8,  2,    'Minh Anh',    5, 'Trân châu đen nấu mới nên rất mềm dẻo, trà thơm rõ vị chứ không bị ngọt gắt.'),
+  (8,  NULL, 'Gia Huy',     5, 'Món tủ mỗi chiều tan học, đặt đá riêng uống tới cuối vẫn đậm đà.'),
+  (13, NULL, 'Ngọc Hân',    5, 'Sữa tươi thơm kết hợp trân châu đường đen nóng hổi, ngon xuất sắc.'),
+  (15, 2,    'Minh Anh',    5, 'Trà đào cam sả thanh mát, miếng đào giòn ngọt, rất hợp ngày nắng Đà Nẵng.'),
+  (26, NULL, 'Phương Linh', 4, 'Sinh tố bơ sánh mịn, béo tự nhiên, ly đầy đặn xứng đáng giá tiền.');
 
 -- =====================================================
 -- TRUY VẤN HAY DÙNG
