@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý đơn & hồ sơ - FreshDrink Store</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== Navbar ===== -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-brand fixed-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-cup-straw leaf"></i> FreshDrink<span class="leaf">Store</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
+          <li class="nav-item"><a class="nav-link" href="products.html">Sản phẩm</a></li>
+          <li class="nav-item"><a class="nav-link" href="tuyen-dung.html">Tuyển dụng</a></li>
+          <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
+          <li class="nav-item"><a class="nav-link active" href="quan-ly.html">Quản lý</a></li>
+          <li class="nav-item ms-lg-2">
+            <a class="nav-link position-relative" href="cart.html">
+              <i class="bi bi-cart3 fs-5"></i> Giỏ hàng
+              <span class="cart-badge" style="display:none;">0</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4 mb-5">
+    <h2 class="section-title">Bảng quản lý</h2>
+    <p class="text-muted">Theo dõi đơn hàng khách đặt, biểu đồ doanh thu, hồ sơ ứng tuyển, sản phẩm bán hàng và mã giảm giá.</p>
+
+    <!-- Thống kê nhanh -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-4">
+        <div class="admin-stat">
+          <div class="admin-stat-icon"><i class="bi bi-receipt"></i></div>
+          <div><div class="h4 fw-bold mb-0" id="stat-orders">0</div><small class="text-muted">Đơn hàng</small></div>
+        </div>
+      </div>
+      <div class="col-6 col-md-4">
+        <div class="admin-stat">
+          <div class="admin-stat-icon"><i class="bi bi-cash-stack"></i></div>
+          <div><div class="h5 fw-bold mb-0" id="stat-revenue">0₫</div><small class="text-muted">Doanh thu (trừ đơn hủy)</small></div>
+        </div>
+      </div>
+      <div class="col-12 col-md-4">
+        <div class="admin-stat">
+          <div class="admin-stat-icon"><i class="bi bi-file-person"></i></div>
+          <div><div class="h4 fw-bold mb-0" id="stat-apps">0</div><small class="text-muted">Hồ sơ ứng tuyển</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Biểu đồ doanh thu -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-8">
+        <div class="bg-white rounded-4 shadow-sm p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0"><i class="bi bi-graph-up-arrow text-success"></i> Biểu đồ doanh thu 7 ngày gần nhất</h5>
+            <span class="small text-muted" id="chart-revenue-note">7 ngày gần nhất (VNĐ)</span>
+          </div>
+          <div style="height: 280px;">
+            <canvas id="revenue-bar-chart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="bg-white rounded-4 shadow-sm p-4 h-100">
+          <h5 class="fw-bold mb-3"><i class="bi bi-pie-chart text-warning"></i> Tỷ trọng thanh toán</h5>
+          <div style="height: 280px;">
+            <canvas id="payment-doughnut-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <ul class="nav nav-pills mb-3 flex-wrap gap-1" role="tablist">
+      <li class="nav-item">
+        <button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-orders" type="button">
+          <i class="bi bi-bag-check"></i> Đơn hàng <span class="badge bg-light text-dark ms-1" id="badge-orders">0</span>
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-apps" type="button">
+          <i class="bi bi-people"></i> Hồ sơ ứng tuyển <span class="badge bg-light text-dark ms-1" id="badge-apps">0</span>
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-products" type="button">
+          <i class="bi bi-cup-hot"></i> Sản phẩm <span class="badge bg-light text-dark ms-1" id="badge-products">0</span>
+        </button>
+      </li>
+      <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-coupons" type="button">
+          <i class="bi bi-ticket-perforated"></i> Mã giảm giá <span class="badge bg-light text-dark ms-1" id="badge-coupons">0</span>
+        </button>
+      </li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Đơn hàng -->
+      <div class="tab-pane fade show active" id="tab-orders">
+        <div class="d-flex justify-content-end mb-2">
+          <button class="btn btn-sm btn-outline-danger" onclick="adminClearOrders()">
+            <i class="bi bi-trash"></i> Xóa tất cả đơn
+          </button>
+        </div>
+        <div id="admin-orders"></div>
+      </div>
+
+      <!-- Hồ sơ -->
+      <div class="tab-pane fade" id="tab-apps">
+        <div class="d-flex justify-content-end mb-2">
+          <button class="btn btn-sm btn-outline-danger" onclick="adminClearApps()">
+            <i class="bi bi-trash"></i> Xóa tất cả hồ sơ
+          </button>
+        </div>
+        <div id="admin-apps"></div>
+      </div>
+
+      <!-- Sản phẩm bán hàng -->
+      <div class="tab-pane fade" id="tab-products">
+        <div class="bg-white rounded-4 shadow-sm p-4 mb-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle"></i> Thêm sản phẩm mới vào bán hàng</h5>
+          <form id="product-create-form" class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Tên đồ uống / món</label>
+              <input type="text" id="prod-name" class="form-control" placeholder="VD: Trà sữa ô long trân châu" required>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Danh mục</label>
+              <select id="prod-category" class="form-select" required>
+                <option value="Cà phê">Cà phê</option>
+                <option value="Trà sữa" selected>Trà sữa</option>
+                <option value="Trà trái cây & Macchiato">Trà trái cây & Macchiato</option>
+                <option value="Nước ép & Sinh tố">Nước ép & Sinh tố</option>
+                <option value="Topping thêm">Topping thêm</option>
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Giá bán (VNĐ)</label>
+              <input type="number" id="prod-price" class="form-control" min="1000" step="500" placeholder="VD: 35000" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Link ảnh hoặc đường dẫn ảnh (tùy chọn)</label>
+              <input type="text" id="prod-img" class="form-control" placeholder="VD: images/tra-sua.jpg hoặc https://...">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Mô tả ngắn</label>
+              <input type="text" id="prod-desc" class="form-control" placeholder="Mô tả hương vị món mới...">
+            </div>
+            <div class="col-12 d-flex justify-content-end">
+              <button type="submit" class="btn btn-success">
+                <i class="bi bi-plus-lg"></i> Thêm sản phẩm
+              </button>
+            </div>
+          </form>
+          <div id="product-admin-msg" class="small mt-2"></div>
+        </div>
+
+        <div class="bg-white rounded-4 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">Danh sách sản phẩm đang bán (gồm món gốc & món thêm mới)</h6>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Món</th>
+                  <th>Danh mục</th>
+                  <th>Giá</th>
+                  <th>Nguồn</th>
+                  <th class="text-end">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="admin-product-list"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mã giảm giá -->
+      <div class="tab-pane fade" id="tab-coupons">
+        <div class="bg-white rounded-4 shadow-sm p-4 mb-4">
+          <h5 class="fw-bold mb-3"><i class="bi bi-plus-circle"></i> Tạo mã giảm giá mới</h5>
+          <form id="coupon-create-form" class="row g-3 align-items-end">
+            <div class="col-md-4">
+              <label class="form-label fw-semibold">Mã ưu đãi</label>
+              <input type="text" id="coupon-code" class="form-control text-uppercase" placeholder="VD: VKU10, GIAM20K" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Kiểu giảm</label>
+              <select id="coupon-type" class="form-select">
+                <option value="percent">Giảm theo phần trăm (%)</option>
+                <option value="fixed">Giảm số tiền cố định (₫)</option>
+              </select>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label fw-semibold">Mức giảm</label>
+              <input type="number" id="coupon-value" class="form-control" min="1" placeholder="VD: 10 hoặc 15000" required>
+            </div>
+            <div class="col-md-2">
+              <button type="submit" class="btn btn-success w-100">
+                <i class="bi bi-check2"></i> Tạo mã
+              </button>
+            </div>
+          </form>
+          <div id="coupon-admin-msg" class="small mt-2"></div>
+        </div>
+
+        <div class="bg-white rounded-4 shadow-sm p-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0">Danh sách mã giảm giá</h6>
+            <button class="btn btn-sm btn-outline-danger" type="button" onclick="clearAllCoupons()">
+              <i class="bi bi-trash"></i> Xóa tất cả mã
+            </button>
+          </div>
+          <div class="table-responsive">
+            <table class="table align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Mã</th>
+                  <th>Mức giảm</th>
+                  <th>Trạng thái</th>
+                  <th class="text-end">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="admin-coupon-list"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Footer ===== -->
+  <footer class="pt-5 pb-4 mt-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <h5 class="fw-bold"><i class="bi bi-cup-straw"></i> FreshDrink Store</h5>
+          <p class="small">Nước giải khát tươi mát, pha chế mỗi ngày từ nguyên liệu tự nhiên.</p>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold">Liên kết</h6>
+          <ul class="list-unstyled small">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="products.html">Sản phẩm</a></li>
+            <li><a href="tuyen-dung.html">Tuyển dụng</a></li>
+            <li><a href="cart.html">Giỏ hàng</a></li>
+            <li><a href="contact.html">Liên hệ</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold">Liên hệ</h6>
+          <p class="small mb-1"><i class="bi bi-geo-alt"></i> ĐH CNTT & Truyền thông Việt - Hàn (VKU), Ngũ Hành Sơn, Đà Nẵng</p>
+          <p class="small mb-1"><i class="bi bi-telephone"></i> 089 642 1115</p>
+          <p class="small mb-1"><i class="bi bi-envelope"></i> tainh.25it@vku.udn.vn</p>
+        </div>
+      </div>
+      <hr class="border-secondary">
+      <p class="text-center small mb-0">© 2026 FreshDrink Store. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="js/script.js"></script>
+  <script>
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /* ---------- Quản lý mã giảm giá ---------- */
+    const COUPON_STORAGE_KEY = "freshdrink_coupons";
+
+    function getCoupons() {
+      try {
+        return JSON.parse(localStorage.getItem(COUPON_STORAGE_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCoupons(list) {
+      localStorage.setItem(COUPON_STORAGE_KEY, JSON.stringify(list));
+      renderCoupons();
+    }
+
+    function formatCouponDiscount(c) {
+      return c.type === "percent"
+        ? `Giảm ${c.value}%`
+        : `Giảm ${Number(c.value).toLocaleString("vi-VN")}₫`;
+    }
+
+    function renderCoupons() {
+      const list = getCoupons();
+      const tbody = document.getElementById("admin-coupon-list");
+      const badge = document.getElementById("badge-coupons");
+      if (badge) badge.textContent = list.length;
+      if (!tbody) return;
+
+      if (!list.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-3">Chưa có mã giảm giá nào.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map((c, idx) => `
+        <tr>
+          <td><span class="badge bg-success-subtle text-success fs-6">${escapeHtml(c.code)}</span></td>
+          <td>${formatCouponDiscount(c)}</td>
+          <td>
+            <span class="badge ${c.active ? "bg-success" : "bg-secondary"}">
+              ${c.active ? "Đang hoạt động" : "Tạm tắt"}
+            </span>
+          </td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary me-1" type="button" onclick="toggleCoupon(${idx})">
+              ${c.active ? "Tắt" : "Bật"}
+            </button>
+            <button class="btn btn-sm btn-outline-danger" type="button" onclick="deleteCoupon(${idx})">
+              <i class="bi bi-trash"></i>
+            </button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function toggleCoupon(idx) {
+      const list = getCoupons();
+      if (!list[idx]) return;
+      list[idx].active = !list[idx].active;
+      saveCoupons(list);
+    }
+
+    function deleteCoupon(idx) {
+      const list = getCoupons();
+      list.splice(idx, 1);
+      saveCoupons(list);
+    }
+
+    function clearAllCoupons() {
+      if (!confirm("Xóa tất cả mã giảm giá?")) return;
+      saveCoupons([]);
+    }
+
+    document.getElementById("coupon-create-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const codeInput = document.getElementById("coupon-code");
+      const typeInput = document.getElementById("coupon-type");
+      const valueInput = document.getElementById("coupon-value");
+      const msgEl = document.getElementById("coupon-admin-msg");
+
+      const code = codeInput.value.trim().toUpperCase();
+      const type = typeInput.value;
+      const value = Number(valueInput.value);
+
+      if (!code || !value || value <= 0) return;
+      if (type === "percent" && value > 100) {
+        msgEl.innerHTML = '<span class="text-danger">Mức giảm phần trăm không được vượt quá 100%.</span>';
+        return;
+      }
+
+      const list = getCoupons();
+      const existsIndex = list.findIndex((item) => item.code === code);
+      if (existsIndex >= 0) {
+        list[existsIndex] = { code, type, value, active: true };
+        msgEl.innerHTML = `<span class="text-success">Đã cập nhật mã <strong>${escapeHtml(code)}</strong>.</span>`;
+      } else {
+        list.unshift({ code, type, value, active: true });
+        msgEl.innerHTML = `<span class="text-success">Đã tạo mã <strong>${escapeHtml(code)}</strong>.</span>`;
+      }
+
+      saveCoupons(list);
+      codeInput.value = "";
+      valueInput.value = "";
+    });
+
+    /* ---------- Quản lý sản phẩm bán hàng ---------- */
+    const CUSTOM_PRODUCTS_KEY = "freshdrink_custom_products";
+
+    function getCustomProducts() {
+      try {
+        return JSON.parse(localStorage.getItem(CUSTOM_PRODUCTS_KEY)) || [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCustomProducts(list) {
+      localStorage.setItem(CUSTOM_PRODUCTS_KEY, JSON.stringify(list));
+      if (typeof syncCustomProductsToMenu === "function") {
+        syncCustomProductsToMenu();
+      }
+      renderAdminProducts();
+    }
+
+    function renderAdminProducts() {
+      const customList = getCustomProducts();
+      const baseList = typeof PRODUCTS !== "undefined" ? PRODUCTS : [];
+      const merged = [
+        ...customList.map((p, idx) => ({ ...p, _isCustom: true, _customIdx: idx })),
+        ...baseList.map(p => ({ ...p, _isCustom: false }))
+      ];
+
+      const badge = document.getElementById("badge-products");
+      if (badge) badge.textContent = merged.length;
+
+      const tbody = document.getElementById("admin-product-list");
+      if (!tbody) return;
+
+      if (!merged.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted py-3">Chưa có sản phẩm nào.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = merged.map(p => `
+        <tr>
+          <td>
+            <div class="d-flex align-items-center gap-2">
+              <img src="${escapeHtml(p.img || "")}" alt="${escapeHtml(p.name)}" style="width:42px;height:42px;object-fit:cover;border-radius:8px;"
+                   onerror="this.src='https://images.unsplash.com/photo-1558857563-b371033873b8?auto=format&fit=crop&w=200&q=80'">
+              <div>
+                <div class="fw-semibold">${escapeHtml(p.name)}</div>
+                <small class="text-muted">${escapeHtml(p.desc || "")}</small>
+              </div>
+            </div>
+          </td>
+          <td><span class="badge bg-light text-dark border">${escapeHtml(p.category)}</span></td>
+          <td class="fw-semibold text-success">${Number(p.price || 0).toLocaleString("vi-VN")}₫</td>
+          <td>
+            ${p._isCustom
+              ? '<span class="badge bg-warning text-dark">Mới thêm</span>'
+              : '<span class="badge bg-secondary">Menu gốc</span>'}
+          </td>
+          <td class="text-end">
+            ${p._isCustom
+              ? `<button class="btn btn-sm btn-outline-danger" type="button" onclick="deleteCustomProduct(${p._customIdx})"><i class="bi bi-trash"></i></button>`
+              : '<span class="text-muted small">Mặc định</span>'}
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function deleteCustomProduct(idx) {
+      const list = getCustomProducts();
+      list.splice(idx, 1);
+      saveCustomProducts(list);
+    }
+
+    document.getElementById("product-create-form")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nameInput = document.getElementById("prod-name");
+      const catInput = document.getElementById("prod-category");
+      const priceInput = document.getElementById("prod-price");
+      const imgInput = document.getElementById("prod-img");
+      const descInput = document.getElementById("prod-desc");
+      const msgEl = document.getElementById("product-admin-msg");
+
+      const name = nameInput.value.trim();
+      const category = catInput.value;
+      const price = Number(priceInput.value);
+      const img = imgInput.value.trim() || "https://images.unsplash.com/photo-1558857563-b371033873b8?auto=format&fit=crop&w=600&q=80";
+      const desc = descInput.value.trim() || `${name} tươi ngon tại FreshDrink Store.`;
+
+      if (!name || !price || price <= 0) return;
+
+      const list = getCustomProducts();
+      const nextId = Date.now();
+      list.unshift({ id: nextId, name, category, price, img, desc });
+      saveCustomProducts(list);
+
+      msgEl.innerHTML = `<span class="text-success">Đã thêm sản phẩm <strong>${escapeHtml(name)}</strong> vào danh sách bán hàng.</span>`;
+      nameInput.value = "";
+      priceInput.value = "";
+      imgInput.value = "";
+      descInput.value = "";
+    });
+
+    /* ---------- Biểu đồ doanh thu 7 ngày (Chart.js) ---------- */
+    let revenueBarChart = null;
+    let paymentDoughnutChart = null;
+
+    function formatLocalDateKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getLast7DaysKeys() {
+      const keys = [];
+      const today = new Date();
+      for (let offset = 6; offset >= 0; offset--) {
+        const dt = new Date(today.getFullYear(), today.getMonth(), today.getDate() - offset);
+        keys.push(formatLocalDateKey(dt));
+      }
+      return keys;
+    }
+
+    function extractOrderDateKey(order) {
+      const raw =
+        order.created_at ??
+        order.createdAt ??
+        order.order_date ??
+        order.orderDate ??
+        order.date ??
+        "";
+      if (!raw) return "";
+
+      if (raw instanceof Date && !Number.isNaN(raw.getTime())) {
+        return formatLocalDateKey(raw);
+      }
+
+      const str = String(raw).trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+        return str;
+      }
+
+      const parsed = new Date(str.includes(" ") && !str.includes("T") ? str.replace(" ", "T") : str);
+      if (!Number.isNaN(parsed.getTime())) {
+        return formatLocalDateKey(parsed);
+      }
+
+      const isoMatch = str.match(/^(\d{4}-\d{2}-\d{2})/);
+      return isoMatch ? isoMatch[1] : "";
+    }
+
+    function extractOrderTotal(order) {
+      const rawTotal =
+        order.total ??
+        order.total_amount ??
+        order.totalPrice ??
+        order.amount ??
+        order.sub_total ??
+        0;
+      const num = Number(String(rawTotal).replace(/[^\d.-]/g, ""));
+      return Number.isFinite(num) ? num : 0;
+    }
+
+    function extractOrdersArray(res) {
+      if (Array.isArray(res)) return res;
+      if (Array.isArray(res?.orders)) return res.orders;
+      if (Array.isArray(res?.data)) return res.data;
+      if (Array.isArray(res?.data?.orders)) return res.data.orders;
+      return [];
+    }
+
+    function renderRevenueCharts(orders) {
+      if (typeof Chart === "undefined") return;
+      const list = extractOrdersArray(orders);
+      const validOrders = list.filter(o => {
+        const st = String(o.status || "").toLowerCase();
+        return !st.includes("hủy") && !st.includes("cancel");
+      });
+
+      const weekKeys = getLast7DaysKeys();
+      const revenueByDay = new Map(weekKeys.map(key => [key, 0]));
+
+      for (const o of validOrders) {
+        const dayKey = extractOrderDateKey(o);
+        if (revenueByDay.has(dayKey)) {
+          revenueByDay.set(dayKey, revenueByDay.get(dayKey) + extractOrderTotal(o));
+        }
+      }
+
+      const labels = weekKeys.map(key => {
+        const [, m, d] = key.split("-");
+        return `${d}/${m}`;
+      });
+      const values = weekKeys.map(key => revenueByDay.get(key) || 0);
+
+      const barCanvas = document.getElementById("revenue-bar-chart");
+      if (barCanvas) {
+        if (revenueBarChart) revenueBarChart.destroy();
+        revenueBarChart = new Chart(barCanvas, {
+          type: "bar",
+          data: {
+            labels,
+            datasets: [{
+              label: "Doanh thu theo ngày (₫)",
+              data: values,
+              backgroundColor: "rgba(46, 125, 50, 0.78)",
+              borderColor: "#1b5e20",
+              borderWidth: 1,
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  title: (items) => {
+                    const idx = items[0]?.dataIndex ?? 0;
+                    return `Ngày ${weekKeys[idx]}`;
+                  },
+                  label: (ctx) => `Doanh thu: ${Number(ctx.raw || 0).toLocaleString("vi-VN")}₫`
+                }
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  callback: (val) => Number(val).toLocaleString("vi-VN") + "₫"
+                }
+              }
+            }
+          }
+        });
+      }
+
+      let cashTotal = 0;
+      let bankTotal = 0;
+      for (const o of validOrders) {
+        const method = String(o.payment_method || o.payment || o.method || "").toLowerCase();
+        const amt = extractOrderTotal(o);
+        if (method.includes("qr") || method.includes("bank") || method.includes("chuyển khoản")) {
+          bankTotal += amt;
+        } else {
+          cashTotal += amt;
+        }
+      }
+
+      const doughnutCanvas = document.getElementById("payment-doughnut-chart");
+      if (doughnutCanvas) {
+        if (paymentDoughnutChart) paymentDoughnutChart.destroy();
+        paymentDoughnutChart = new Chart(doughnutCanvas, {
+          type: "doughnut",
+          data: {
+            labels: ["Tiền mặt", "Chuyển khoản QR"],
+            datasets: [{
+              data: (cashTotal === 0 && bankTotal === 0) ? [1, 0] : [cashTotal, bankTotal],
+              backgroundColor: ["#2e7d32", "#ef6c00"],
+              hoverOffset: 4
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.label}: ${Number(ctx.raw || 0).toLocaleString("vi-VN")}₫`
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    async function loadOrdersAndCharts() {
+      if (typeof api !== "function") {
+        renderRevenueCharts([]);
+        return;
+      }
+      try {
+        const res = await api("/orders");
+        const list = extractOrdersArray(res);
+        renderRevenueCharts(list);
+      } catch (err) {
+        console.error("Lỗi tải /orders cho biểu đồ:", err);
+        renderRevenueCharts([]);
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderCoupons();
+      renderAdminProducts();
+      renderRevenueCharts([]);
+
+      const origInitAdmin = window.initAdminPage;
+      if (typeof origInitAdmin === "function") {
+        window.initAdminPage = async function (...args) {
+          await Promise.resolve(origInitAdmin.apply(this, args));
+          await loadOrdersAndCharts();
+        };
+        window.initAdminPage();
+      } else {
+        loadOrdersAndCharts();
+      }
+    });
+  </script>
+</body>
+</html>

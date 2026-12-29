@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giỏ hàng - FreshDrink Store</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== Navbar ===== -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-brand fixed-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-cup-straw leaf"></i> FreshDrink<span class="leaf">Store</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+         <li class="nav-item"><a class="nav-link" href="index.html">Trang chủ</a></li>
+          <li class="nav-item"><a class="nav-link" href="products.html">Sản phẩm</a></li>
+          <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
+          <li class="nav-item"><a class="nav-link" href="tuyen-dung.html">Tuyển dụng</a></li>
+          <li class="nav-item"><a class="nav-link" href="quan-ly.html">Quản lý</a></li>
+          <li class="nav-item ms-lg-2">
+            <a class="nav-link active position-relative" href="cart.html">
+              <i class="bi bi-cart3 fs-5"></i> Giỏ hàng
+              <span class="cart-badge" style="display:none;">0</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container mt-4 mb-5">
+    <h2 class="section-title">Giỏ hàng của bạn</h2>
+
+    <!-- Thông báo đặt hàng thành công -->
+    <div id="order-success" class="alert alert-success d-none"></div>
+
+    <!-- Giỏ trống -->
+    <div id="cart-empty" class="text-center py-5 d-none">
+      <i class="bi bi-cart-x display-1 text-muted"></i>
+      <p class="mt-3 text-muted">Giỏ hàng của bạn đang trống.</p>
+      <a href="products.html" class="btn btn-green">Mua sắm ngay</a>
+    </div>
+
+    <!-- Nội dung giỏ -->
+    <div id="cart-content" class="row g-4 d-none">
+      <div class="col-lg-8">
+        <div class="table-responsive bg-white rounded-4 shadow-sm p-2">
+          <table class="table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Sản phẩm</th>
+                <th>Giá</th>
+                <th>Số lượng</th>
+                <th>Thành tiền</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="cart-body"></tbody>
+          </table>
+        </div>
+        <a href="products.html" class="btn btn-outline-green mt-3"><i class="bi bi-arrow-left"></i> Tiếp tục mua sắm</a>
+      </div>
+
+      <!-- Thanh toán -->
+      <div class="col-lg-4">
+        <div class="summary-box p-4">
+          <h5 class="fw-bold mb-3">Tóm tắt đơn hàng</h5>
+
+          <!-- Mã giảm giá -->
+          <label class="form-label fw-semibold mb-1"><i class="bi bi-ticket-perforated"></i> Mã giảm giá</label>
+          <div class="input-group">
+            <input type="text" id="coupon-input" class="form-control text-uppercase" placeholder="Nhập mã ưu đãi">
+            <button class="btn btn-orange" type="button" id="apply-coupon">Áp dụng</button>
+          </div>
+          <div id="coupon-msg" class="small mt-1"></div>
+          <hr>
+
+          <div class="d-flex justify-content-between mb-2">
+            <span>Tạm tính</span><span id="cart-total">0₫</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2 text-success d-none" id="discount-row">
+            <span id="discount-label">Giảm giá</span><span id="discount-amount">-0₫</span>
+          </div>
+          <div class="d-flex justify-content-between mb-2">
+            <span>Phí giao hàng</span><span class="text-success">Miễn phí</span>
+          </div>
+          <hr>
+          <div class="d-flex justify-content-between mb-2 fw-bold fs-5">
+            <span>Tổng cộng</span><span class="text-danger" id="cart-grand">0₫</span>
+          </div>
+
+          <form id="checkout-form">
+            <h6 class="fw-bold">Thông tin nhận hàng</h6>
+            <div class="mb-2">
+              <input type="text" name="name" class="form-control" placeholder="Họ và tên" required>
+            </div>
+           <div class="mb-2">
+              <input
+                type="tel"
+                name="phone"
+                class="form-control"
+                placeholder="Số điện thoại"
+                inputmode="numeric"
+                maxlength="10"
+                pattern="^0\d{9}$"
+                title="Vui lòng nhập đúng 10 chữ số, bắt đầu bằng số 0 (ví dụ: 0896421115)"
+                oninput="this.value = this.value.replace(/\D/g, '').slice(0, 10)"
+                required
+              >
+            <div class="mb-3">
+              <input type="text" name="address" class="form-control" placeholder="Địa chỉ giao hàng" required>
+            </div>
+
+            <h6 class="fw-bold">Loại đá</h6>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="ice" id="ice-mix" value="Đá chung" checked>
+              <label class="form-check-label" for="ice-mix">
+                <i class="bi bi-cup-hot text-success"></i> Đá chung (đá cho trực tiếp vào đồ uống)
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="ice" id="ice-separate" value="Đá riêng">
+              <label class="form-check-label" for="ice-separate">
+                <i class="bi bi-cup text-success"></i> Đá riêng (ly đá tách riêng)
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="ice" id="ice-none" value="Không đá">
+              <label class="form-check-label" for="ice-none">
+                <i class="bi bi-thermometer-sun text-success"></i> Không đá (đồ uống nóng)
+              </label>
+            </div>
+
+            <h6 class="fw-bold mt-3">Phương thức thanh toán</h6>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="pay" id="pay-cash" value="cash" checked>
+              <label class="form-check-label" for="pay-cash">
+                <i class="bi bi-cash-coin text-success"></i> Tiền mặt khi nhận hàng
+              </label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="radio" name="pay" id="pay-bank" value="bank">
+              <label class="form-check-label" for="pay-bank">
+                <i class="bi bi-qr-code text-success"></i> Chuyển khoản QR
+              </label>
+            </div>
+
+            <!-- Khối QR -->
+            <div id="qr-box" class="text-center my-3 d-none">
+              <p class="small mb-2">Quét mã QR dưới đây để chuyển khoản:</p>
+              <img src="images/qr-payment.jpg" alt="Mã QR chuyển khoản" class="qr-img">
+              <p class="small text-muted mt-2 mb-0">Số tiền cần thanh toán: <strong id="checkout-total">0₫</strong></p>
+            </div>
+
+            <!-- Điều khoản đặt đồ uống -->
+            <div class="terms-box mt-3 p-3">
+              <div class="fw-bold mb-2"><i class="bi bi-file-text"></i> Điều khoản đặt đồ uống</div>
+              <ul class="small text-muted mb-2 ps-3">
+                <li>Vui lòng chọn loại đá trước khi xác nhận đơn hàng.</li>
+                <li>Đồ uống nóng: quán không kèm đá trừ khi khách yêu cầu đặc biệt.</li>
+                <li>Sau khi xác nhận, quán pha chế ngay nên không đổi loại đá / topping.</li>
+                <li>Nếu không chọn: đồ uống lạnh mặc định đá chung; đồ uống nóng không đá.</li>
+                <li>Quý khách vui lòng kiểm tra thông tin đơn hàng trước khi thanh toán.</li>
+              </ul>
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="agree-terms" required>
+                <label class="form-check-label small" for="agree-terms">
+                  Tôi đã đọc và đồng ý với <strong>các điều khoản đặt đồ uống</strong> của quán.
+                </label>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-green w-100 mt-3 btn-lg">
+              <i class="bi bi-bag-check"></i> Hoàn tất đặt hàng
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== Footer ===== -->
+  <footer class="pt-5 pb-4 mt-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <h5 class="fw-bold"><i class="bi bi-cup-straw"></i> FreshDrink Store</h5>
+          <p class="small">Nước giải khát tươi mát, pha chế mỗi ngày từ nguyên liệu tự nhiên.</p>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold">Liên kết</h6>
+          <ul class="list-unstyled small">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="products.html">Sản phẩm</a></li>
+            <li><a href="cart.html">Giỏ hàng</a></li>
+            <li><a href="contact.html">Liên hệ</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold">Liên hệ</h6>
+          <p class="small mb-1"><i class="bi bi-geo-alt"></i> ĐH CNTT & Truyền thông Việt - Hàn (VKU), Ngũ Hành Sơn, Đà Nẵng</p>
+          <p class="small mb-1"><i class="bi bi-telephone"></i> 089 642 1115</p>
+          <p class="small mb-1"><i class="bi bi-envelope"></i>tainh.25it@vku.udn.vn</p>
+        </div>
+      </div>
+      <hr class="border-secondary">
+      <p class="text-center small mb-0">© 2026 FreshDrink Store. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>

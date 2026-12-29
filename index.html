@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FreshDrink Store - Nước giải khát tươi mát</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ===== Navbar ===== -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-brand fixed-top shadow-sm">
+    <div class="container">
+      <a class="navbar-brand" href="index.html"><i class="bi bi-cup-straw leaf"></i> FreshDrink<span class="leaf">Store</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#nav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="nav">
+        <ul class="navbar-nav ms-auto align-items-lg-center">
+          <li class="nav-item"><a class="nav-link active" href="index.html">Trang chủ</a></li>
+          <li class="nav-item"><a class="nav-link" href="products.html">Sản phẩm</a></li>
+          <li class="nav-item"><a class="nav-link" href="contact.html">Liên hệ</a></li>
+          <li class="nav-item"><a class="nav-link" href="tuyen-dung.html">Tuyển dụng</a></li>
+          <li class="nav-item ms-lg-2">
+            <a class="nav-link position-relative" href="cart.html">
+              <i class="bi bi-cart3 fs-5"></i> Giỏ hàng
+              <span class="cart-badge" style="display:none;">0</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== Giới thiệu các loại đồ uống (đầu trang, tự trượt) ===== -->
+  <section class="container-fluid px-0 mb-4" id="drink-intro-section">
+    <div class="container py-4">
+      <h2 class="section-title">Khám phá các loại đồ uống</h2>
+      <p class="text-muted mb-4">Từng loại thức uống tự lướt qua như những giọt nước mát lành.</p>
+      <div id="drink-intro"></div>
+    </div>
+  </section>
+
+  <!-- ===== Hero ===== -->
+  <header class="hero">
+    <div class="container text-center">
+      <h1>Giải khát tươi mát mỗi ngày</h1>
+      <p class="mb-4">Trà sữa, cà phê, sinh tố, nước ép — pha chế tươi mỗi ngày từ nguyên liệu tự nhiên.</p>
+      <a href="products.html" class="btn btn-orange btn-lg px-4 me-2">Xem sản phẩm</a>
+      <a href="#gioi-thieu" class="btn btn-light btn-lg px-4">Về chúng tôi</a>
+    </div>
+  </header>
+
+  <!-- ===== Ưu đãi hôm nay ===== -->
+  <div class="container mt-4" id="today-deal-banner"></div>
+
+  <!-- ===== Khuyến mãi ===== -->
+  <div class="container my-4">
+    <div class="promo p-4 d-flex flex-column flex-md-row align-items-md-center justify-content-between">
+      <div>
+        <h4 class="fw-bold mb-1"><i class="bi bi-gift"></i> Khuyến mãi mới nhất</h4>
+        <p class="mb-0">Mua 2 ly bất kỳ tặng 1 topping trân châu đường đen — áp dụng cả tuần này!</p>
+      </div>
+      <a href="products.html" class="btn btn-light fw-semibold mt-3 mt-md-0">Đặt ngay</a>
+    </div>
+  </div>
+
+  <!-- ===== Danh mục nổi bật ===== -->
+  <section class="container my-5">
+    <h2 class="section-title center text-center">Danh mục nổi bật</h2>
+    <p class="text-muted text-center mb-4">Chọn nhanh loại đồ uống bạn yêu thích.</p>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-5 g-3" id="popular-cats"></div>
+  </section>
+
+  <!-- ===== Giới thiệu quán ===== -->
+  <section class="container my-5" id="gioi-thieu">
+    <div class="row align-items-center g-4">
+      <div class="col-md-6">
+        <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=900&q=80"
+             class="img-fluid rounded-4 shadow" alt="Không gian quán">
+      </div>
+      <div class="col-md-6">
+        <h2 class="section-title">Giới thiệu quán</h2>
+        <p>FreshDrink Store là quán nước giải khát mang phong cách trẻ trung, hiện đại. Chúng tôi chuyên phục vụ
+           các loại trà sữa, cà phê, sinh tố và nước ép được pha chế từ nguyên liệu tươi sạch mỗi ngày.</p>
+        <p>Với không gian thoáng đãng, dịch vụ thân thiện và mức giá hợp lý, chúng tôi mong muốn mang đến cho bạn
+           những giây phút thư giãn cùng ly nước yêu thích.</p>
+        <div class="row text-center mt-4">
+          <div class="col-4"><div class="h4 fw-bold text-success">50+</div><small class="text-muted">Loại đồ uống</small></div>
+          <div class="col-4"><div class="h4 fw-bold text-success">5★</div><small class="text-muted">Đánh giá</small></div>
+          <div class="col-4"><div class="h4 fw-bold text-success">10k+</div><small class="text-muted">Khách hàng</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Sản phẩm nổi bật ===== -->
+  <section class="container my-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+      <h2 class="section-title mb-0">Sản phẩm nổi bật</h2>
+      <a href="products.html" class="btn btn-outline-green btn-sm">Xem tất cả <i class="bi bi-arrow-right"></i></a>
+    </div>
+    <div class="row g-4" id="featured-list"></div>
+  </section>
+
+  <!-- ===== Số liệu (đếm tăng dần) ===== -->
+  <section class="counter-band py-5 mt-5" id="counter-band">
+    <div class="container">
+      <div class="row text-center g-4">
+        <div class="col-6 col-md-3">
+          <div class="counter-icon"><i class="bi bi-cup-straw"></i></div>
+          <div class="counter-num" data-target="12000" data-suffix="+">0</div>
+          <div class="counter-label">Ly nước đã phục vụ</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="counter-icon"><i class="bi bi-list-stars"></i></div>
+          <div class="counter-num" data-target="50" data-suffix="+">0</div>
+          <div class="counter-label">Loại đồ uống</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="counter-icon"><i class="bi bi-emoji-smile"></i></div>
+          <div class="counter-num" data-target="10000" data-suffix="+">0</div>
+          <div class="counter-label">Khách hàng hài lòng</div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="counter-icon"><i class="bi bi-award"></i></div>
+          <div class="counter-num" data-target="5" data-suffix="+">0</div>
+          <div class="counter-label">Năm kinh nghiệm</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Cam kết / Trust badges ===== -->
+  <section class="container my-5">
+    <div class="row g-4 text-center">
+      <div class="col-6 col-md-3 reveal">
+        <div class="trust-item">
+          <i class="bi bi-truck"></i>
+          <h6 class="fw-bold mt-2 mb-1">Giao hàng nhanh</h6>
+          <small class="text-muted">Trong 30 phút quanh khu vực</small>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 reveal">
+        <div class="trust-item">
+          <i class="bi bi-flower1"></i>
+          <h6 class="fw-bold mt-2 mb-1">Nguyên liệu tươi</h6>
+          <small class="text-muted">Pha chế mới mỗi ngày</small>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 reveal">
+        <div class="trust-item">
+          <i class="bi bi-shield-check"></i>
+          <h6 class="fw-bold mt-2 mb-1">Thanh toán an toàn</h6>
+          <small class="text-muted">Tiền mặt & chuyển khoản QR</small>
+        </div>
+      </div>
+      <div class="col-6 col-md-3 reveal">
+        <div class="trust-item">
+          <i class="bi bi-headset"></i>
+          <h6 class="fw-bold mt-2 mb-1">Hỗ trợ tận tâm</h6>
+          <small class="text-muted">7:00 - 22:00 hằng ngày</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Cảm nhận khách hàng ===== -->
+  <section class="container my-5">
+    <h2 class="section-title center text-center">Khách hàng nói gì</h2>
+    <p class="text-muted text-center mb-4">Hơn 10.000 khách hàng đã tin tưởng FreshDrink Store.</p>
+    <div class="row g-4" id="review-list"></div>
+  </section>
+
+  <!-- ===== Đăng ký nhận tin ===== -->
+  <section class="newsletter-band py-5">
+    <div class="container text-center text-white">
+      <h2 class="fw-bold mb-2">Đăng ký nhận ưu đãi</h2>
+      <p class="mb-4">Nhận mã giảm giá và tin khuyến mãi mới nhất gửi thẳng tới email của bạn.</p>
+      <form id="newsletter-form" class="row justify-content-center g-2">
+        <div class="col-12 col-md-5">
+          <input type="email" class="form-control form-control-lg" placeholder="Nhập email của bạn" required>
+        </div>
+        <div class="col-12 col-md-auto">
+          <button type="submit" class="btn btn-orange btn-lg px-4"><i class="bi bi-send"></i> Đăng ký</button>
+        </div>
+        <div class="col-12"><div id="newsletter-msg" class="small"></div></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===== Footer ===== -->
+  <footer class="pt-5 pb-4 mt-5">
+    <div class="container">
+      <div class="row g-4">
+        <div class="col-md-4">
+          <h5 class="fw-bold"><i class="bi bi-cup-straw"></i> FreshDrink Store</h5>
+          <p class="small">Nước giải khát tươi mát, pha chế mỗi ngày từ nguyên liệu tự nhiên.</p>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold">Liên kết</h6>
+          <ul class="list-unstyled small">
+            <li><a href="index.html">Trang chủ</a></li>
+            <li><a href="products.html">Sản phẩm</a></li>
+            <li><a href="cart.html">Giỏ hàng</a></li>
+            <li><a href="contact.html">Liên hệ</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h6 class="fw-bold">Liên hệ</h6>
+          <p class="small mb-1"><i class="bi bi-geo-alt"></i> ĐH CNTT & Truyền thông Việt - Hàn (VKU), Ngũ Hành Sơn, Đà Nẵng</p>
+          <p class="small mb-1"><i class="bi bi-telephone"></i> 089 642 1115</p>
+          <p class="small mb-1"><i class="bi bi-envelope"></i> tainh.25it@vku.udn.vn</p>
+        </div>
+      </div>
+      <hr class="border-secondary">
+      <p class="text-center small mb-0">© 2026 FreshDrink Store. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
